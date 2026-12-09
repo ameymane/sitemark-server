@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteMark · Admin Dashboard</title>
+<meta name="theme-color" content="#1B3592">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{--primary:#3157d5;--dark:#182d78;--deep:#1b3592;--green:#159b69;--red:#e05252;--amber:#e59a24;--bg:#f4f6fb;--ink:#1c2540;--grey:#6f7a94;--border:#e6e9f2;--blue-bg:#edf1ff;--green-bg:#e6f6ee;--red-bg:#ffecec;--amber-bg:#fff4e0;--shadow:0 1px 2px rgba(28,37,64,.04),0 8px 24px rgba(28,37,64,.06)}
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased}
+  body{margin:0;font-family:Inter,Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  button,input,select{font:inherit}
+  .hidden{display:none!important}
+  svg.i{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .logo{width:46px;height:46px;display:block;flex:none;filter:drop-shadow(0 6px 14px rgba(24,45,120,.35))}
+  /* ---------- login ---------- */
+  #login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+  .l-brand{background:radial-gradient(1000px 500px at 85% -10%,rgba(255,255,255,.14),transparent 60%),linear-gradient(145deg,#3157d5,#182d78 70%);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+  .l-brand:after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;border:70px solid rgba(255,255,255,.05);right:-170px;bottom:-170px}
+  .l-brand .nm{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:900;letter-spacing:-.5px}
+  .l-brand h2{font-size:40px;line-height:1.1;letter-spacing:-1.2px;margin:0 0 16px;font-weight:900;max-width:460px}
+  .l-brand p{color:rgba(255,255,255,.75);max-width:440px;font-size:15px;margin:0 0 28px}
+  .l-feat{display:grid;gap:12px;max-width:440px;position:relative;z-index:1}
+  .l-feat div{display:flex;align-items:center;gap:12px;font-weight:600;color:rgba(255,255,255,.92)}
+  .l-feat span{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+  .l-foot{color:rgba(255,255,255,.55);font-size:12px;position:relative;z-index:1}
+  .l-form{display:flex;align-items:center;justify-content:center;padding:32px;background:#fff}
+  .login-card{width:380px;max-width:100%}
+  .login-card h1{margin:0 0 6px;font-size:28px;letter-spacing:-.8px;font-weight:900}
+  .sub{color:var(--grey);margin:0 0 20px}
+  .mlogo{display:none;margin-bottom:18px}
+  label{display:block;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--grey);margin:16px 0 6px;text-transform:uppercase}
+  input,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px rgba(49,87,213,.12)}
+  .btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,filter .15s,box-shadow .15s;box-shadow:0 4px 12px rgba(49,87,213,.22)}
+  .btn:hover{filter:brightness(1.07)}.btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border);box-shadow:none}
+  .btn.ghost:hover{background:#f7f8fc;filter:none}
+  .btn.danger{background:var(--red);box-shadow:none}
+  .btn.small{padding:8px 13px;font-size:13px;border-radius:10px}
+  .btn.block{width:100%;margin-top:24px;padding:14px}
+  .err{background:var(--red-bg);color:var(--red);padding:10px 12px;border-radius:10px;margin-top:14px;font-weight:600}
+  .l-note{margin-top:22px;color:var(--grey);font-size:12px;text-align:center}
+  @media(max-width:860px){#login{grid-template-columns:1fr}.l-brand{display:none}.mlogo{display:block}}
+  /* ---------- layout ---------- */
+  #app{display:flex;min-height:100vh}
+  aside{width:248px;background:#fff;border-right:1px solid var(--border);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:19px;letter-spacing:-.4px;padding:2px 8px 24px}
+  .brand .logo{width:38px;height:38px;filter:none}
+  .brand small{display:block;font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--grey);text-transform:uppercase;margin-top:1px}
+  .navlabel{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#a2abc0;padding:0 12px 8px;text-transform:uppercase}
+  nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border:0;background:none;border-radius:12px;color:var(--grey);font-weight:600;cursor:pointer;margin-bottom:3px;transition:background .15s,color .15s}
+  nav button.active{background:var(--blue-bg);color:var(--primary);font-weight:700}
+  nav button:hover:not(.active){background:#f5f7fc;color:var(--ink)}
+  .spacer{flex:1}
+  .me{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:14px;margin-bottom:10px}
+  .me .avatar{background:linear-gradient(135deg,var(--primary),var(--dark));color:#fff}
+  .me b{display:block;font-size:13px}.me span{font-size:11px;color:var(--grey)}
+  main{flex:1;padding:28px 32px 40px;min-width:0;max-width:1500px}
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .topbar h2{margin:0;font-size:26px;letter-spacing:-.7px;flex:1;font-weight:900}
+  .topbar h2 small{display:block;font-size:13px;font-weight:500;color:var(--grey);letter-spacing:0;margin-top:3px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:16px}
+  .stat{display:flex;flex-direction:column;gap:2px;position:relative}
+  .stat .ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;background:#eef0f6;color:var(--grey)}
+  .stat .n{font-size:32px;font-weight:900;letter-spacing:-1.2px;line-height:1.1}
+  .stat .l{color:var(--grey);font-weight:600;font-size:13px}
+  .stat.g .ico{background:var(--green-bg);color:var(--green)}.stat.a .ico{background:var(--amber-bg);color:var(--amber)}.stat.r .ico{background:var(--red-bg);color:var(--red)}.stat.b .ico{background:var(--blue-bg);color:var(--primary)}
+  .two{grid-template-columns:2fr 1fr}
+  .charts{grid-template-columns:2fr 1fr;margin-bottom:16px}
+  @media(max-width:1100px){.two,.charts{grid-template-columns:1fr}}
+  @media(max-width:1000px){aside{width:72px;padding:16px 10px}.brand div,.navlabel,.me div,nav button span{display:none}.brand{justify-content:center;padding-bottom:18px}nav button{justify-content:center}.me{justify-content:center;padding:8px}}
+  @media(max-width:640px){#app{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center;overflow-x:auto;padding:8px;gap:6px}.brand,.me,.navlabel{display:none}nav{display:flex;gap:4px}nav button{margin:0;width:auto}.spacer{display:none}main{padding:16px}}
+  h3{margin:0 0 14px;font-size:16px;font-weight:800;letter-spacing:-.2px}
+  h3 small{font-weight:500;color:var(--grey);font-size:12px;margin-left:6px}
+  /* tables */
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--grey);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;background:#fafbfe;font-weight:700}
+  th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+  td{padding:11px 12px;border-bottom:1px solid #eff1f7;vertical-align:middle;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tr.click{cursor:pointer;transition:background .12s}tr.click:hover td{background:#f8f9ff}
+  .thumb{width:40px;height:40px;border-radius:11px;object-fit:cover;background:#eef0f6;display:block}
+  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+  .pill.g{background:var(--green-bg);color:var(--green)}.pill.a{background:var(--amber-bg);color:#b97708}.pill.r{background:var(--red-bg);color:var(--red)}.pill.b{background:var(--blue-bg);color:var(--primary)}.pill.n{background:#eef0f5;color:var(--grey)}
+  .name{display:flex;align-items:center;gap:10px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:var(--blue-bg);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+  .muted{color:var(--grey)}
+  .empty{text-align:center;color:var(--grey);padding:38px 10px}
+  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px;align-items:end}
+  .filters label{margin:0 0 6px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eff1f7}.row:last-child{border-bottom:0}
+  /* charts */
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--grey);font-weight:600;margin-bottom:6px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+  .ringwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100% - 30px)}
+  .ringwrap .big{font-size:30px;font-weight:900;letter-spacing:-1px}
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(18,26,56,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
+  .modal{background:#fff;border-radius:22px;padding:26px;width:660px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+  .modal h3{font-size:19px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .photos img,.photos .ph{width:100%;height:240px;object-fit:cover;border-radius:14px;background:#f0f2f7;display:flex;align-items:center;justify-content:center;color:var(--grey);margin-top:6px}
+  .photos img{cursor:zoom-in}
+  .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+  .map{height:230px;border-radius:14px;border:1px solid var(--border)}
+  .checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .checks label{margin:0;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer}
+  .checks input{width:auto}
+  .sitelayout{display:grid;grid-template-columns:330px 1fr;gap:16px}
+  @media(max-width:900px){.sitelayout{grid-template-columns:1fr}}
+  .siteitem{padding:13px 15px;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+  .siteitem:hover{border-color:#c7d2f7}
+  .siteitem.sel{border-color:var(--primary);background:var(--blue-bg)}
+  .siteitem b{display:flex;align-items:center;gap:7px;margin-bottom:2px}
+  #bigmap{height:430px;border-radius:14px;border:1px solid var(--border)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:600;z-index:5000;box-shadow:0 10px 30px rgba(0,0,0,.28);animation:up .25s ease}
+  .toast.bad{background:var(--red)}
+  @keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
+  .switch{display:flex;align-items:center;gap:10px;margin-top:18px}
+  .switch input{width:auto;transform:scale(1.25)}
+  .live{display:inline-flex;align-items:center;gap:7px;color:var(--grey);font-size:12px;font-weight:600;background:#fff;border:1px solid var(--border);padding:7px 12px;border-radius:99px}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:pl 1.8s infinite}
+  @keyframes pl{0%{box-shadow:0 0 0 0 rgba(21,155,105,.5)}100%{box-shadow:0 0 0 8px rgba(21,155,105,0)}}
+  .skeleton{height:120px;border-radius:18px;background:linear-gradient(90deg,#eceff6 25%,#f6f7fb 50%,#eceff6 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+  @media print{aside,.topbar button,.live{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+
+<!-- brand logo (single source, reused everywhere) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="smg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3157d5"/><stop offset="1" stop-color="#182d78"/></linearGradient></defs>
+  <symbol id="sm-logo" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="22.5" fill="url(#smg)"/>
+    <g transform="translate(9.74 8.54) scale(.805)">
+      <path fill="#fff" fill-rule="evenodd" d="M50 90L27.28 54.58A27 27 0 1 1 72.72 54.58Z M50 26.5a13.5 13.5 0 1 0 0 27a13.5 13.5 0 1 0 0-27Z"/>
+      <path d="M43.2 40.2L48.2 45.2L57.4 35" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+  <symbol id="sm-logo-w" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="26" fill="#fff"/>
+    <g transform="translate(9.74 8.54) scale(.805)">
+      <path fill="url(#smg)" fill-rule="evenodd" d="M50 90L27.28 54.58A27 27 0 1 1 72.72 54.58Z M50 26.5a13.5 13.5 0 1 0 0 27a13.5 13.5 0 1 0 0-27Z"/>
+      <path d="M43.2 40.2L48.2 45.2L57.4 35" fill="none" stroke="#159b69" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+</svg>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="l-brand">
+    <div class="nm"><svg class="logo"><use href="#sm-logo-w"/></svg>SiteMark</div>
+    <div>
+      <h2>Know who is on site, in real time.</h2>
+      <p>Selfie and GPS verified attendance for every worksite, with live reports for your whole team.</p>
+      <div class="l-feat">
+        <div><span><svg class="i"><use href="#i-pin"/></svg></span>GPS geofenced check-in and check-out</div>
+        <div><span><svg class="i"><use href="#i-check"/></svg></span>Selfie proof for every attendance entry</div>
+        <div><span><svg class="i"><use href="#i-down"/></svg></span>One-click CSV reports for payroll</div>
+      </div>
+    </div>
+    <div class="l-foot">© <span id="yr"></span> SiteMark. All rights reserved.</div>
+  </div>
+  <div class="l-form">
+    <form class="login-card" onsubmit="doLogin(event)">
+      <svg class="logo mlogo"><use href="#sm-logo"/></svg>
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to the SiteMark admin dashboard.</p>
+      <label>Username</label><input id="lu" placeholder="Enter username" autocomplete="username">
+      <label>Password</label><input id="lp" type="password" placeholder="Enter password" autocomplete="current-password">
+      <div id="lerr" class="err hidden"></div>
+      <button class="btn block">Sign in</button>
+      <div class="l-note">Authorised administrators only.</div>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand"><svg class="logo"><use href="#sm-logo"/></svg><div>SiteMark<small>Admin</small></div></div>
+    <div class="navlabel">Menu</div>
+    <nav id="nav">
+      <button data-p="overview" class="active"><svg class="i"><use href="#i-grid"/></svg><span>Overview</span></button>
+      <button data-p="attendance"><svg class="i"><use href="#i-cal"/></svg><span>Attendance</span></button>
+      <button data-p="employees"><svg class="i"><use href="#i-users"/></svg><span>Employees</span></button>
+      <button data-p="sites"><svg class="i"><use href="#i-pin"/></svg><span>Sites &amp; Locations</span></button>
+      <button data-p="settings"><svg class="i"><use href="#i-set"/></svg><span>Settings</span></button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="me"><div class="avatar">AD</div><div><b>Administrator</b><span>SiteMark Admin</span></div></div>
+    <button class="btn ghost small" onclick="logout()"><svg class="i" style="width:16px;height:16px"><use href="#i-out"/></svg><span>Sign out</span></button>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div id="modalhost"></div>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.2A7 7 0 0119 9.8C19 14.8 12 21 12 21z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></symbol>
+  <symbol id="i-site" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 00-2 2v12a2 2 0 002 2h4M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 00-2 2v12a2 2 0 002 2h4M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============================ helpers ============================ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let TOKEN = localStorage.getItem('sa_admin') || '';
+let page = 'overview', timer = null, SITES = [], EMPS = [];
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api/admin' + path, {
+    method: opts.method || 'GET',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  if (res.status === 401) { logout(); throw new Error('Session expired'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+function toast(msg, bad) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+
+const t12 = (iso) => {
+  if (!iso) return '—';
+  let h = +iso.slice(11, 13); const m = iso.slice(14, 16);
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return `${String(h).padStart(2, '0')}:${m} ${ap}`;
+};
+const dFmt = (d) => { const [y, m, dd] = d.split('-'); return `${dd} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1]} ${y}`; };
+const hoursBetween = (a, b) => {
+  if (!a || !b) return '—';
+  const mins = Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
+  return `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+};
+const today = () => new Date().toLocaleDateString('en-CA');
+const initials = (n) => n.trim().split(/\s+/).map((x, i, a) => (i === 0 || i === a.length - 1 ? x[0] : '')).join('').toUpperCase();
+const thumb = (u) => u ? `<img class="thumb" loading="lazy" src="${esc(u)}" alt="">` : `<div class="thumb"></div>`;
+const statusPill = (r) => r.checkOut ? '<span class="pill g">Completed</span>' : '<span class="pill b">On site</span>';
+const latePill = (r) => r.isLate ? '<span class="pill a">Late</span>' : '<span class="pill g">On time</span>';
+const toLocalInput = (iso) => iso ? iso.slice(0, 16) : '';
+const fromLocalInput = (v) => v ? v + ':00' : '';
+
+/* ============================ auth ============================ */
+async function doLogin(e) {
+  e.preventDefault();
+  try {
+    const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: $('#lu').value, password: $('#lp').value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    TOKEN = d.token; localStorage.setItem('sa_admin', TOKEN);
+    start();
+  } catch (err) { const b = $('#lerr'); b.textContent = err.message; b.classList.remove('hidden'); }
+}
+function logout() {
+  TOKEN = ''; localStorage.removeItem('sa_admin'); clearInterval(timer);
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+}
+async function start() {
+  try { await api('/settings'); } catch { return; }
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  await loadRefs();
+  go(page);
+}
+async function loadRefs() { [SITES, EMPS] = await Promise.all([api('/sites'), api('/employees')]); }
+
+$('#nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
+function go(p) {
+  page = p; clearInterval(timer);
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.p === p));
+  $('#main').innerHTML = '<div class="grid"><div class="skeleton" style="height:60px;width:260px"></div><div class="skeleton"></div><div class="skeleton" style="height:260px"></div></div>';
+  guard(({ overview, attendance, employees, sites, settings }[p]))();
+}
+
+/* ============================ overview ============================ */
+const ic = (n, s) => `<svg class="i"${s ? ` style="width:${s}px;height:${s}px"` : ''}><use href="#i-${n}"/></svg>`;
+function trendChart(t) {
+  const W = 600, H = 210, L = 30, B = 28, T = 14, R = 8, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(4, ...t.map((d) => d.present)), step = Math.ceil(max / 4), top = step * 4;
+  const gw = iw / t.length, bw = Math.min(22, gw / 3);
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - (ih * i) / 4;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#eceff6"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8b94ab">${step * i}</text>`;
+  }
+  t.forEach((d, i) => {
+    const cx = L + gw * i + gw / 2, hp = (ih * d.present) / top, hl = (ih * d.late) / top;
+    const day = new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' });
+    g += `<rect x="${cx - bw - 2}" y="${T + ih - hp}" width="${bw}" height="${hp}" rx="5" fill="#3157d5"><title>${dFmt(d.date)}: ${d.present} present</title></rect>`
+      + `<rect x="${cx + 2}" y="${T + ih - hl}" width="${bw}" height="${hl}" rx="5" fill="#e59a24"><title>${dFmt(d.date)}: ${d.late} late</title></rect>`
+      + `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6f7a94">${day}</text>`;
+    if (d.present) g += `<text x="${cx - bw / 2 - 2}" y="${T + ih - hp - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#1c2540">${d.present}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${g}</svg>`;
+}
+function ring(pct) {
+  const r = 54, c = 2 * Math.PI * r;
+  return `<svg viewBox="0 0 140 140" width="150" height="150"><circle cx="70" cy="70" r="${r}" fill="none" stroke="#eef0f6" stroke-width="14"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="#159b69" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(c * pct) / 100} ${c}" transform="rotate(-90 70 70)"/></svg>`;
+}
+const longDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+let ovDate = today();
+async function overview() {
+  const render = async () => {
+    const s = await api('/summary?date=' + ovDate);
+    const pct = s.totalEmployees ? Math.round((s.present / s.totalEmployees) * 100) : 0;
+    $('#main').innerHTML = `
+      <div class="topbar"><h2>Overview<small>${longDate(s.date)}</small></h2><span class="live"><i></i> Live · updates every 15s</span>
+        <input type="date" id="ovd" value="${ovDate}" style="width:auto"></div>
+      <div class="grid stats">
+        <div class="card stat g"><div class="ico">${ic('check')}</div><div class="n">${s.present}</div><div class="l">Present</div></div>
+        <div class="card stat r"><div class="ico">${ic('alert')}</div><div class="n">${s.absent.length}</div><div class="l">Not yet marked</div></div>
+        <div class="card stat a"><div class="ico">${ic('clock')}</div><div class="n">${s.late}</div><div class="l">Late arrivals</div></div>
+        <div class="card stat b"><div class="ico">${ic('site')}</div><div class="n">${s.stillOnSite}</div><div class="l">Currently on site</div></div>
+        <div class="card stat"><div class="ico">${ic('exit')}</div><div class="n">${s.checkedOut}</div><div class="l">Checked out</div></div>
+      </div>
+      <div class="grid charts">
+        <div class="card"><h3>Last 7 days<small>attendance trend</small></h3>
+          <div class="legend"><span><i style="background:#3157d5"></i>Present</span><span><i style="background:#e59a24"></i>Late</span></div>
+          ${trendChart(s.trend || [])}</div>
+        <div class="card"><h3>Attendance rate</h3>
+          <div class="ringwrap">${ring(pct)}<div class="big">${pct}%</div><div class="muted">${s.present} of ${s.totalEmployees} employees</div></div></div>
+      </div>
+      <div class="grid two">
+        <div class="card"><h3>Attendance<small>${dFmt(s.date)}</small></h3>${recordsTable(s.records)}</div>
+        <div class="grid" style="align-content:start">
+          <div class="card"><h3>By site</h3>${s.bySite.map((x) => `<div class="row"><span style="display:flex;align-items:center;gap:8px">${ic('pin', 16)}${esc(x.name)}</span><b>${x.count}</b></div>`).join('') || '<div class="empty">No sites</div>'}</div>
+          <div class="card"><h3>Not yet marked<small>${s.absent.length}</small></h3>${s.absent.map((e) => `<div class="name" style="padding:7px 0"><div class="avatar">${esc(initials(e.name))}</div><div><b>${esc(e.name)}</b><div class="muted">${esc(e.id)} · ${esc(e.department)}</div></div></div>`).join('') || '<div class="empty">Everyone is in. Great attendance today.</div>'}</div>
+        </div>
+      </div>`;
+    $('#ovd').onchange = (e) => { ovDate = e.target.value || today(); render(); };
+    bindRows(s.records);
+  };
+  await render();
+  timer = setInterval(() => { if (page === 'overview' && !$('#modalhost').children.length) guard(render)(); }, 15000);
+}
+
+function recordsTable(rows) {
+  if (!rows.length) return '<div class="empty">No attendance marked yet.</div>';
+  return `<div class="tablewrap"><table><thead><tr><th></th><th>Employee</th><th>Date</th><th>Site</th><th>In</th><th>Out</th><th>Hours</th><th>Status</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr class="click" data-id="${esc(r.id)}"><td>${thumb(r.checkInPhoto)}</td>
+      <td><b>${esc(r.employeeName)}</b><div class="muted">${esc(r.employeeId)}</div></td>
+      <td>${dFmt(r.date)}</td><td>${esc(r.siteName)}</td>
+      <td>${t12(r.checkIn)} ${r.isLate ? '<span class="pill a">Late</span>' : ''}</td><td>${t12(r.checkOut)}</td>
+      <td>${hoursBetween(r.checkIn, r.checkOut)}</td><td>${statusPill(r)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function bindRows(rows, after) {
+  document.querySelectorAll('tr.click').forEach((tr) => tr.onclick = () => openRecord(rows.find((r) => r.id === tr.dataset.id), after));
+}
+
+/* ============================ attendance ============================ */
+let F = { from: today().slice(0, 8) + '01', to: today(), employeeId: '', siteId: '', status: '' };
+async function attendance() {
+  $('#main').innerHTML = `
+    <div class="topbar"><h2>Attendance</h2><button class="btn ghost" id="csv">${ic('down')} Export CSV</button></div>
+    <div class="card"><div class="filters">
+      <div><label>From</label><input type="date" id="ff" value="${F.from}"></div>
+      <div><label>To</label><input type="date" id="ft" value="${F.to}"></div>
+      <div><label>Employee</label><select id="fe"><option value="">All</option>${EMPS.map((e) => `<option value="${esc(e.id)}" ${F.employeeId === e.id ? 'selected' : ''}>${esc(e.name)} (${esc(e.id)})</option>`).join('')}</select></div>
+      <div><label>Site</label><select id="fs"><option value="">All</option>${SITES.map((s) => `<option value="${esc(s.id)}" ${F.siteId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+      <div><label>Status</label><select id="fst">${[['', 'All'], ['late', 'Late'], ['ontime', 'On time'], ['open', 'On site (no check-out)'], ['complete', 'Completed']].map(([v, l]) => `<option value="${v}" ${F.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    </div><div id="att"></div></div>`;
+  const qs = () => new URLSearchParams(Object.fromEntries(Object.entries(F).filter(([, v]) => v))).toString();
+  const load = guard(async () => {
+    F = { from: $('#ff').value, to: $('#ft').value, employeeId: $('#fe').value, siteId: $('#fs').value, status: $('#fst').value };
+    const rows = await api('/attendance?' + qs());
+    $('#att').innerHTML = `<div class="muted" style="margin-bottom:8px">${rows.length} record${rows.length === 1 ? '' : 's'}</div>` + recordsTable(rows);
+    bindRows(rows, load);
+  });
+  ['ff', 'ft', 'fe', 'fs', 'fst'].forEach((i) => $('#' + i).onchange = load);
+  $('#csv').onclick = guard(async () => {
+    const res = await fetch('/api/admin/attendance.csv?' + qs(), { headers: { Authorization: 'Bearer ' + TOKEN } });
+    const blob = await res.blob(); const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `attendance_${F.from}_to_${F.to}.csv`; a.click();
+  });
+  await load();
+}
+
+/* ---- record detail modal ---- */
+function modal(html) {
+  const host = $('#modalhost');
+  host.innerHTML = `<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  const bg = host.firstChild;
+  bg.addEventListener('mousedown', (e) => { if (e.target === bg) closeModal(); });
+  return host;
+}
+function closeModal() { $('#modalhost').innerHTML = ''; }
+
+function openRecord(r, after) {
+  const site = SITES.find((s) => s.id === r.siteId);
+  modal(`
+    <h3>${esc(r.employeeName)} <span class="muted" style="font-weight:500">· ${esc(r.employeeId)} · ${dFmt(r.date)}</span></h3>
+    <div>${statusPill(r)} ${latePill(r)} <span class="pill n">${esc(r.siteName)}</span> ${r.checkInDistanceM != null ? `<span class="pill n">${r.checkInDistanceM} m from site centre</span>` : ''}</div>
+    <div class="photos">
+      <div><b>Check in · ${t12(r.checkIn)}</b>${r.checkInPhoto ? `<img src="${esc(r.checkInPhoto)}" onclick="window.open(this.src)">` : '<div class="ph">No photo</div>'}</div>
+      <div><b>Check out · ${t12(r.checkOut)}</b>${r.checkOutPhoto ? `<img src="${esc(r.checkOutPhoto)}" onclick="window.open(this.src)">` : '<div class="ph">Not checked out</div>'}</div>
+    </div>
+    <div id="rmap" class="map"></div>
+    <p class="muted" style="margin:8px 0 0">Blue = check-in location${r.checkOutLat != null ? ', green = check-out' : ''}; circle = site area.</p>
+    <h3 style="margin-top:18px">Edit record</h3>
+    <div class="row2">
+      <div><label>Check in</label><input type="datetime-local" id="ei" value="${toLocalInput(r.checkIn)}"></div>
+      <div><label>Check out (clear to reopen)</label><input type="datetime-local" id="eo" value="${toLocalInput(r.checkOut)}"></div>
+    </div>
+    <label>Site</label><select id="es">${SITES.map((s) => `<option value="${esc(s.id)}" ${s.id === r.siteId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+    <div class="actions">
+      <button class="btn danger small" id="rdel" style="margin-right:auto">Delete record</button>
+      <button class="btn ghost" onclick="closeModal()">Close</button>
+      <button class="btn" id="rsave">Save changes</button>
+    </div>`);
+  // map
+  setTimeout(() => {
+    const m = L.map('rmap', { scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    const pts = [];
+    if (site) { L.circle([site.lat, site.lng], { radius: site.radiusM, color: '#159b69', fillOpacity: .08 }).addTo(m); pts.push([site.lat, site.lng]); }
+    L.circleMarker([r.checkInLat, r.checkInLng], { radius: 9, color: '#3157d5', fillOpacity: .9 }).addTo(m).bindPopup('Check-in'); pts.push([r.checkInLat, r.checkInLng]);
+    if (r.checkOutLat != null) { L.circleMarker([r.checkOutLat, r.checkOutLng], { radius: 9, color: '#159b69', fillOpacity: .9 }).addTo(m).bindPopup('Check-out'); pts.push([r.checkOutLat, r.checkOutLng]); }
+    m.fitBounds(pts, { padding: [30, 30], maxZoom: 17 });
+  }, 60);
+  $('#rsave').onclick = guard(async () => {
+    await api('/attendance/' + encodeURIComponent(r.id), { method: 'PUT', body: { checkIn: fromLocalInput($('#ei').value), checkOut: fromLocalInput($('#eo').value), siteId: $('#es').value } });
+    closeModal(); toast('Record updated'); go(page);
+  });
+  $('#rdel').onclick = guard(async () => {
+    if (!confirm('Delete this attendance record permanently?')) return;
+    await api('/attendance/' + encodeURIComponent(r.id), { method: 'DELETE' });
+    closeModal(); toast('Record deleted'); go(page);
+  });
+}
+
+/* ============================ employees ============================ */
+async function employees() {
+  await loadRefs();
+  $('#main').innerHTML = `<div class="topbar"><h2>Employees</h2><button class="btn" id="addE">${ic('plus')} Add employee</button></div>
+    <div class="card tablewrap"><table><thead><tr><th>Employee</th><th>Designation</th><th>Department</th><th>Phone</th><th>Sites</th><th>Status</th></tr></thead><tbody>
+    ${EMPS.map((e) => `<tr class="click" data-id="${esc(e.id)}"><td><div class="name"><div class="avatar">${esc(initials(e.name))}</div><div><b>${esc(e.name)}</b><div class="muted">${esc(e.id)}</div></div></div></td>
+      <td>${esc(e.designation)}</td><td>${esc(e.department)}</td><td>${esc(e.phone)}</td>
+      <td>${e.siteIds.map((id) => `<span class="pill n">${esc(id)}</span>`).join(' ') || '—'}</td>
+      <td>${e.active ? '<span class="pill g">Active</span>' : '<span class="pill r">Disabled</span>'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  $('#addE').onclick = () => empForm();
+  document.querySelectorAll('tr.click').forEach((tr) => tr.onclick = () => empForm(EMPS.find((e) => e.id === tr.dataset.id)));
+}
+function empForm(e) {
+  const isNew = !e; e = e || { siteIds: [], active: true };
+  modal(`<h3>${isNew ? 'Add employee' : 'Edit ' + esc(e.name)}</h3>
+    <div class="row2">
+      <div><label>Employee ID</label><input id="f_id" value="${esc(e.id)}" ${isNew ? '' : 'disabled'} placeholder="EMP004"></div>
+      <div><label>${isNew ? 'Password (default 1234)' : 'New password (leave blank to keep)'}</label><input id="f_pw" placeholder="${isNew ? '1234' : '••••'}"></div>
+      <div><label>Full name</label><input id="f_name" value="${esc(e.name)}"></div>
+      <div><label>Designation</label><input id="f_des" value="${esc(e.designation)}"></div>
+      <div><label>Department</label><input id="f_dep" value="${esc(e.department)}"></div>
+      <div><label>Phone</label><input id="f_ph" value="${esc(e.phone)}"></div>
+    </div>
+    <label>Email</label><input id="f_em" value="${esc(e.email)}">
+    <label>Allowed sites</label><div class="checks">${SITES.map((s) => `<label><input type="checkbox" value="${esc(s.id)}" ${e.siteIds.includes(s.id) ? 'checked' : ''}> ${esc(s.name)}</label>`).join('')}</div>
+    <div class="switch"><input type="checkbox" id="f_act" ${e.active ? 'checked' : ''}><label style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)">Account active (can sign in to the app)</label></div>
+    <div class="actions">
+      ${isNew ? '' : '<button class="btn danger small" id="f_del" style="margin-right:auto">Delete</button>'}
+      <button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="f_save">Save</button>
+    </div>`);
+  $('#f_save').onclick = guard(async () => {
+    const body = { name: $('#f_name').value, designation: $('#f_des').value, department: $('#f_dep').value, phone: $('#f_ph').value, email: $('#f_em').value, password: $('#f_pw').value,
+      siteIds: [...document.querySelectorAll('.checks input:checked')].map((c) => c.value), active: $('#f_act').checked };
+    if (isNew) { body.id = $('#f_id').value; await api('/employees', { method: 'POST', body }); }
+    else await api('/employees/' + encodeURIComponent(e.id), { method: 'PUT', body });
+    closeModal(); toast('Employee saved'); employees();
+  });
+  if (!isNew) $('#f_del').onclick = guard(async () => {
+    if (!confirm('Delete ' + e.name + '?')) return;
+    await api('/employees/' + encodeURIComponent(e.id), { method: 'DELETE' });
+    closeModal(); toast('Employee deleted'); employees();
+  });
+}
+
+/* ============================ sites & locations ============================ */
+let siteMap = null;
+async function sites() {
+  await loadRefs();
+  $('#main').innerHTML = `<div class="topbar"><h2>Sites &amp; Locations</h2><button class="btn" id="addS">${ic('plus')} Add site</button></div>
+    <div class="sitelayout"><div id="slist"></div><div class="card"><div id="sform"></div><div id="bigmap" style="margin-top:12px"></div></div></div>`;
+  $('#addS').onclick = () => selectSite(null);
+  siteMap = L.map('bigmap');
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(siteMap);
+  drawSiteList(); 
+  if (SITES.length) selectSite(SITES[0].id); else selectSite(null);
+}
+let selId = null, marker = null, circle = null;
+function drawSiteList() {
+  $('#slist').innerHTML = SITES.map((s) => `<div class="siteitem ${s.id === selId ? 'sel' : ''}" data-id="${esc(s.id)}"><b>${ic('pin', 16)}${esc(s.name)}</b><span class="muted">${esc(s.address)}</span><div class="muted" style="font-size:12px;margin-top:3px">${(+s.lat).toFixed(5)}, ${(+s.lng).toFixed(5)} · ${s.radiusM} m</div></div>`).join('') || '<div class="empty card">No sites yet</div>';
+  document.querySelectorAll('.siteitem').forEach((d) => d.onclick = () => selectSite(d.dataset.id));
+}
+function selectSite(id) {
+  selId = id;
+  const s = SITES.find((x) => x.id === id) || { name: '', address: '', lat: 18.5204, lng: 73.8567, radiusM: 300 };
+  const isNew = !id;
+  drawSiteList();
+  $('#sform').innerHTML = `
+    <h3>${isNew ? 'New site' : 'Edit site'}</h3>
+    <div class="row2">
+      <div><label>Site name</label><input id="s_name" value="${esc(s.name)}"></div>
+      <div><label>Address / area</label><input id="s_addr" value="${esc(s.address)}"></div>
+      <div><label>Latitude</label><input id="s_lat" type="number" step="any" value="${s.lat}"></div>
+      <div><label>Longitude</label><input id="s_lng" type="number" step="any" value="${s.lng}"></div>
+      <div><label>Allowed radius (metres)</label><input id="s_rad" type="number" min="20" value="${s.radiusM}"></div>
+      <div><label>Search place</label><div style="display:flex;gap:6px"><input id="s_q" placeholder="e.g. Kharadi, Pune"><button class="btn ghost small" id="s_find">Find</button></div></div>
+    </div>
+    <p class="muted" style="margin:10px 0 0">Click on the map or drag the pin to set the exact site location.</p>
+    <div class="actions" style="margin-top:12px">
+      ${isNew ? '' : '<button class="btn danger small" id="s_del" style="margin-right:auto">Delete</button>'}
+      <button class="btn" id="s_save">${isNew ? 'Create site' : 'Save location'}</button>
+    </div>`;
+  const pos = () => [parseFloat($('#s_lat').value), parseFloat($('#s_lng').value)];
+  const sync = (fit) => {
+    const [la, ln] = pos(); if (!isFinite(la) || !isFinite(ln)) return;
+    const r = parseInt($('#s_rad').value, 10) || 300;
+    if (!marker) {
+      marker = L.marker([la, ln], { draggable: true }).addTo(siteMap);
+      marker.on('dragend', () => { const p = marker.getLatLng(); setPos(p.lat, p.lng); });
+      circle = L.circle([la, ln], { radius: r, color: '#3157d5', fillOpacity: .1 }).addTo(siteMap);
+      siteMap.on('click', (e) => setPos(e.latlng.lat, e.latlng.lng));
+    }
+    marker.setLatLng([la, ln]); circle.setLatLng([la, ln]); circle.setRadius(r);
+    if (fit) siteMap.setView([la, ln], 16);
+  };
+  const setPos = (la, ln) => { $('#s_lat').value = la.toFixed(6); $('#s_lng').value = ln.toFixed(6); sync(false); };
+  if (marker) { siteMap.removeLayer(marker); siteMap.removeLayer(circle); marker = circle = null; }
+  sync(true);
+  ['s_lat', 's_lng', 's_rad'].forEach((i) => $('#' + i).oninput = () => sync(false));
+  setTimeout(() => siteMap.invalidateSize(), 50);
+  $('#s_find').onclick = guard(async () => {
+    const q = $('#s_q').value.trim(); if (!q) return;
+    const r = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q))).json();
+    if (!r.length) throw new Error('Place not found');
+    setPos(+r[0].lat, +r[0].lon); siteMap.setView([+r[0].lat, +r[0].lon], 16);
+    if (!$('#s_addr').value) $('#s_addr').value = r[0].display_name.split(',').slice(0, 2).join(',');
+  });
+  $('#s_save').onclick = guard(async () => {
+    const body = { name: $('#s_name').value, address: $('#s_addr').value, lat: $('#s_lat').value, lng: $('#s_lng').value, radiusM: $('#s_rad').value };
+    const saved = isNew ? await api('/sites', { method: 'POST', body }) : await api('/sites/' + encodeURIComponent(id), { method: 'PUT', body });
+    SITES = await api('/sites'); selId = saved.id; drawSiteList(); toast('Site saved. The app will use the new location.');
+    if (isNew) selectSite(saved.id);
+  });
+  if (!isNew) $('#s_del').onclick = guard(async () => {
+    if (!confirm('Delete ' + s.name + '?')) return;
+    await api('/sites/' + encodeURIComponent(id), { method: 'DELETE' });
+    SITES = await api('/sites'); toast('Site deleted'); selectSite(SITES[0] ? SITES[0].id : null);
+  });
+}
+
+/* ============================ settings ============================ */
+async function settings() {
+  const s = await api('/settings');
+  $('#main').innerHTML = `<div class="topbar"><h2>Settings</h2></div>
+    <div class="card" style="max-width:520px">
+      <label style="margin-top:0">Shift start</label><input type="time" id="st_s" value="${esc(s.shiftStart)}">
+      <label>Mark as late after</label><input type="time" id="st_l" value="${esc(s.lateAfter)}">
+      <div class="switch"><input type="checkbox" id="st_g" ${s.enforceGeofence ? 'checked' : ''}>
+        <label style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)">Block check-in/out outside the site radius (geofence)</label></div>
+      <p class="muted">When geofence is on, employees can only mark attendance within the allowed radius of the selected site.</p>
+      <div class="actions"><button class="btn" id="st_save">Save settings</button></div>
+    </div>`;
+  $('#st_save').onclick = guard(async () => {
+    await api('/settings', { method: 'PUT', body: { shiftStart: $('#st_s').value, lateAfter: $('#st_l').value, enforceGeofence: $('#st_g').checked } });
+    toast('Settings saved');
+  });
+}
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+if (TOKEN) start();
+</script>
+</body>
+</html>
