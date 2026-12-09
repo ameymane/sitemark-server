@@ -9,6 +9,6 @@ services:
       - key: ADMIN_USER
         value: admin
       - key: ADMIN_PASS
-        value: ChangeThisPassword
+        value: admin@123
       - key: SEED_DEMO
         value: "1"
